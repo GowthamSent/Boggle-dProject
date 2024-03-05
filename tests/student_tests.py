@@ -1,5 +1,6 @@
 from unittest import TestCase
 from boggled import Boggled
+from boggled import Trie
 
 class BoggledStudentTests(TestCase):
     def setUp(self) -> None:

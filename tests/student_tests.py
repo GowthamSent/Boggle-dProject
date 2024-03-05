@@ -6,8 +6,8 @@ class BoggledStudentTests(TestCase):
         return super().setUp()
 
     def test_simple_board(self):
-        board = [["a", "t", "a", "r"],
-                 ["e", "h", "n", "i"],
-                 ["s", "f", "o", "t"],
-                 ["l", "v", "a", "t"]]
+        board = [["z", "z", "a", "n"],
+                 ["z", "z", "z", "z"],
+                 ["z", "z", "z", "z"],
+                 ["z", "z", "z", "z"]]
 

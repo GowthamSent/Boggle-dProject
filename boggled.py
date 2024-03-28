@@ -3,6 +3,7 @@ from typing import List, Tuple, Set
 class TrieNode:
     def __init__(self, letter=None) -> None:
         self.letter = letter
+        self.end_word
         # add attributes for whether it is the end of a word and a collection of pointers to
         # next letters
 

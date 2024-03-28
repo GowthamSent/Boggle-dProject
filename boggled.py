@@ -3,16 +3,19 @@ from typing import List, Tuple, Set
 class TrieNode:
     def __init__(self, letter=None) -> None:
         self.letter = letter
-        self.end_word
+        self.end_word=False
+        self.children = dict()
         # add attributes for whether it is the end of a word and a collection of pointers to
         # next letters
 
 class Trie:
     def __init__(self) -> None:
-        pass
+        self.root=TrieNode()
+        
 
     def generate_tree_from_file(self)->None:
         words = self._load_words()
+
         #add code here to set up the TrieNode tree structure for the words
         
 

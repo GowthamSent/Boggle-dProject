@@ -11,10 +11,18 @@ class TrieNode:
 class Trie:
     def __init__(self) -> None:
         self.root=TrieNode()
+    
+    def letter_in_children(self, letter):
+        pass
+
         
 
     def generate_tree_from_file(self)->None:
         words = self._load_words()
+        for w in words:
+            for letter in range(len(w)-1, -1, -1):
+                trie_node=self.root
+                # while()
 
         #add code here to set up the TrieNode tree structure for the words
         

@@ -4,25 +4,45 @@ class TrieNode:
     def __init__(self, letter=None) -> None:
         self.letter = letter
         self.end_word=False
-        self.children = dict()
+        self.children = set()
         # add attributes for whether it is the end of a word and a collection of pointers to
         # next letters
+
+    def __str__(self):
+        if self.letter is not None:
+            return(f"{self.letter}; word_end: {self.end_word} ")
+        return(" ")
 
 class Trie:
     def __init__(self) -> None:
         self.root=TrieNode()
     
-    def letter_in_children(self, letter):
-        pass
-
-        
+    def return_node_with_child(self, letter: str, node: TrieNode)->TrieNode:
+        for child in node.children:
+            if child.letter==letter:
+                return child
+        return None  
 
     def generate_tree_from_file(self)->None:
         words = self._load_words()
-        for w in words:
-            for letter in range(len(w)-1, -1, -1):
-                trie_node=self.root
-                # while()
+        for word in words:
+            trie_node=self.root
+            index=len(word)-1
+            while(index>=0):
+                letter=word[index]
+                if(self.return_node_with_child(letter, trie_node)!=None): #letter exists! go to that node
+                    trie_node=self.return_node_with_child(letter, trie_node)
+                else: #create new child node and go there!
+                    new_node=TrieNode(letter)
+                    trie_node.children.add(new_node)
+                    trie_node=new_node
+
+                index-=1
+
+                if index==-1:
+                    trie_node.end_word=True
+        
+
 
         #add code here to set up the TrieNode tree structure for the words
         

@@ -4,7 +4,7 @@ class TrieNode:
     def __init__(self, letter=None) -> None:
         self.letter = letter
         self.end_word=False
-        self.children = set()
+        self.children = dict()
         # add attributes for whether it is the end of a word and a collection of pointers to
         # next letters
 
@@ -23,24 +23,23 @@ class Trie:
                 return child
         return None  
 
-    def generate_tree_from_file(self)->None:
+    def generate_tree_from_file(self, suffix: str)->None:
         words = self._load_words()
         for word in words:
-            trie_node=self.root
-            index=len(word)-1
-            while(index>=0):
-                letter=word[index]
-                if(self.return_node_with_child(letter, trie_node)!=None): #letter exists! go to that node
-                    trie_node=self.return_node_with_child(letter, trie_node)
-                else: #create new child node and go there!
-                    new_node=TrieNode(letter)
-                    trie_node.children.add(new_node)
-                    trie_node=new_node
+            if len(word)>len(suffix) and word[len(word)-len(suffix):]==suffix:
+                trie_node=self.root
+                index=len(word)-1
+                while(index>=0):
+                    letter=word[index]
+                    
+                    if letter not in trie_node.children.keys():
+                        trie_node.children[letter]=TrieNode(letter)
 
-                index-=1
 
-                if index==-1:
-                    trie_node.end_word=True
+                    index-=1
+
+                    if index==-1:
+                        trie_node.end_word=True
         
 
 
@@ -63,10 +62,15 @@ class Trie:
 # Your implementation should account for all these properties.
 class Boggled:
 
+    def __init__(self) -> None:
+        self.board=None
+        self.max_uses_per_tile=None
+
     # setup test initializes the game with the game board and the max number of times we can use each 
     # tile per word
     def setup_board(self, max_uses_per_tile: int, board:List[List[str]])->None:
-        pass
+        self.board=board
+        self.max_uses_per_tile=max_uses_per_tile
 
     
     # Returns a set of all words on the Boggle board that end in the suffix parameter string. Words can be found

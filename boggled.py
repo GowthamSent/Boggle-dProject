@@ -16,12 +16,6 @@ class TrieNode:
 class Trie:
     def __init__(self) -> None:
         self.root=TrieNode()
-    
-    def return_node_with_child(self, letter: str, node: TrieNode)->TrieNode:
-        for child in node.children:
-            if child.letter==letter:
-                return child
-        return None  
 
     def generate_tree_from_file(self, suffix: str)->None:
         words = self._load_words()
@@ -31,15 +25,14 @@ class Trie:
                 index=len(word)-1
                 while(index>=0):
                     letter=word[index]
-                    
                     if letter not in trie_node.children.keys():
                         trie_node.children[letter]=TrieNode(letter)
-
+                    
+                    trie_node=trie_node.children[letter]
 
                     index-=1
 
-                    if index==-1:
-                        trie_node.end_word=True
+                trie_node.end_word=True
         
 
 
@@ -48,12 +41,21 @@ class Trie:
 
     # helper to load words. No modifications needed
     def _load_words(self):
-        words = []
+        # words = ["ban", "stan", "man", "raman", "van", "gran"]
+        words=[]
         with open("words.txt", "r", encoding="utf-8") as file:
             for line in file:
                 word = line.strip()
                 words.append(word)
         return words
+    
+    def print_tree(self, node=None, indent=""):
+        if node is None:
+            node = self.root
+
+        print(indent + str(node))
+        for child_letter, child_node in node.children.items():
+            self.print_tree(child_node, indent + "  ")
 
 # Implement the Boggled Solver. This Boggle has the following special properties:
 # 1) All words returned should end in a specified suffix (i.e. encode the trie in reverse)
@@ -65,6 +67,7 @@ class Boggled:
     def __init__(self) -> None:
         self.board=None
         self.max_uses_per_tile=None
+        self.word_trie=Trie()
 
     # setup test initializes the game with the game board and the max number of times we can use each 
     # tile per word
@@ -72,14 +75,54 @@ class Boggled:
         self.board=board
         self.max_uses_per_tile=max_uses_per_tile
 
-    
+
+    def get_use_list(self)->List[List[int]]:
+        answer=list()
+        for row in range(len(self.board)):
+            sub_list=list()
+            for col in range(len(self.board[0])):
+                sub_list.append(0)
+            answer.append(sub_list)
+        return answer
+
+
+
+
     # Returns a set of all words on the Boggle board that end in the suffix parameter string. Words can be found
     # in all 8 directions from a position on the board
     def get_all_words(self, suffix:str)->Set:
-        pass
+        all_words=set()
+        self.word_trie.generate_tree_from_file(suffix)
+        for row in range(len(self.board)):
+            for col in range(len(self.board[0])):
+                use_matrix=self.get_use_list()
+                all_words.update(self.get_all_words_recursive(0, 0, self.word_trie.root, use_matrix, "", set()))
+                
+        return all_words
 
 
     # recursive helper for get_all_words. Customize parameters as needed; you will likely need params for 
     # at least a board position and tile
-    def get_all_words_recursive(self):
-        pass
+    def get_all_words_recursive(self, row: int, col: int, node: TrieNode, uses_per_letter: List[List[int]], word_built: str, word_found: Set[str]):
+        if((row<0 or row>=len(self.board) or col<0 or col>=len(self.board[0])) or (uses_per_letter[row][col]==self.max_uses_per_tile) or (self.board[row][col] not in node.children)):
+            return word_found
+        
+        word_built+=self.board[row][col]
+        node=node.children[self.board[row][col]]
+        uses_per_letter[row][col]+=1
+
+        if node.word_end:
+            word_found.add(word_built[::-1])
+        
+        word_found.update(self.get_all_words_recursive(row+1, col, node, uses_per_letter, word_built, word_found))
+        word_found.update(self.get_all_words_recursive(row-1, col, node, uses_per_letter, word_built, word_found))
+        word_found.update(self.get_all_words_recursive(row, col+1, node, uses_per_letter, word_built, word_found))
+        word_found.update(self.get_all_words_recursive(row, col-1, node, uses_per_letter, word_built, word_found))
+
+        word_found.update(self.get_all_words_recursive(row+1, col+1, node, uses_per_letter, word_built, word_found))
+        word_found.update(self.get_all_words_recursive(row-1, col-1, node, uses_per_letter, word_built, word_found))
+        word_found.update(self.get_all_words_recursive(row-1, col+1, node, uses_per_letter, word_built, word_found))
+        word_found.update(self.get_all_words_recursive(row+1, col-1, node, uses_per_letter, word_built, word_found))
+
+        uses_per_letter[row][col]+=1
+        return word_found

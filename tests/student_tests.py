@@ -12,10 +12,17 @@ class BoggledStudentTests(TestCase):
         pass
     
     def test_simple_board(self):
-        board = [["z", "r", "a", "n"],
+        board =         [["z", "r", "a", "n"],
                  ["z", "z", "z", "z"],
                  ["z", "z", "z", "z"],
                  ["z", "z", "z", "z"]]
+        b=Boggled()
+        b.setup_board(1, board)
+        # b.word_trie.generate_tree_from_file("at")
+        # b.word_trie.print_tree()
+        actual_words = b.get_all_words("an")
+        expected_words = {"ran"}
+        self.assertEqual(actual_words, expected_words)
 
         # add code here to test this simple board with "an" as the suffix.
         # Your solver should find the word "ran"

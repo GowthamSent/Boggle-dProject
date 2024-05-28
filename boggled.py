@@ -93,13 +93,13 @@ class Boggled:
     # Returns a set of all words on the Boggle board that end in the suffix parameter string. Words can be found
     # in all 8 directions from a position on the board
     def get_all_words(self, suffix:str)->Set:
+        use_matrix=self.get_use_list()
         self.all_words.clear()
         self.word_trie.generate_tree_from_file(suffix)
         for row in range(len(self.board)):
             for col in range(len(self.board[0])):
-                use_matrix=self.get_use_list()
                 # self.get_all_words_recursive(0, 0, self.word_trie.root, use_matrix, "")
-                self.get_all_words_recursive_illegal(0, 0,"", self.word_trie.root, use_matrix)
+                self.get_all_words_recursive_illegal(row, col,"", self.word_trie.root, use_matrix)
              
         return self.all_words
 
@@ -155,18 +155,18 @@ class Boggled:
                 word += self.board[row][col][i]
 
             num_times_tile_visited[row][col] -= 1
-            if node.is_end_of_word:
+            if node.word_end:
                 self.all_words.add(word[::-1])
             node.word_end = False
 
             # check every tile around the selected one
-            self.get_all_words_recursive(row - 1, col - 1, word, node, num_times_tile_visited)
-            self.get_all_words_recursive(row - 1, col, word, node, num_times_tile_visited)
-            self.get_all_words_recursive(row - 1, col + 1, word, node, num_times_tile_visited)
-            self.get_all_words_recursive(row, col - 1, word, node, num_times_tile_visited)
-            self.get_all_words_recursive(row, col + 1, word, node, num_times_tile_visited)
-            self.get_all_words_recursive(row + 1, col - 1, word, node, num_times_tile_visited)
-            self.get_all_words_recursive(row + 1, col + 1, word, node, num_times_tile_visited)
-            self.get_all_words_recursive(row + 1, col, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row - 1, col - 1, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row - 1, col, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row - 1, col + 1, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row, col - 1, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row, col + 1, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row + 1, col - 1, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row + 1, col + 1, word, node, num_times_tile_visited)
+            self.get_all_words_recursive_illegal(row + 1, col, word, node, num_times_tile_visited)
 
             num_times_tile_visited[row][col] += 1

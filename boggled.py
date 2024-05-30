@@ -121,7 +121,7 @@ class Boggled:
 
         if node.word_end:
             self.all_words.add(word_built[::-1])
-            node.word_end=False
+            # node.word_end=False
         
         self.get_all_words_recursive(row+1, col, node, uses_per_letter, word_built)
         self.get_all_words_recursive(row-1, col, node, uses_per_letter, word_built)
@@ -133,4 +133,4 @@ class Boggled:
         self.get_all_words_recursive(row-1, col+1, node, uses_per_letter, word_built)
         self.get_all_words_recursive(row+1, col-1, node, uses_per_letter, word_built)
 
-        uses_per_letter[row][col]-=1
+        uses_per_letter[row][col]-=1 #only if all 8 directions are blocked
